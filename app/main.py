@@ -28,10 +28,10 @@ async def lifespan(app: FastAPI):
     """애플리케이션 생명주기 관리"""
     # Startup
     logger.info(f"🚀 Starting {settings.app_name}...")
-    
+
     # 마이그레이션 확인 및 자동 업데이트
     run_migrations_on_startup(auto_migrate=settings.auto_migrate)
-    
+
     yield
     # Shutdown
     logger.info(f"👋 Shutting down {settings.app_name}...")
@@ -74,7 +74,9 @@ def create_app() -> FastAPI:
 app = create_app()
 
 
-@app.get("/health", tags=["Health"], response_model=APIResponse[dict[str, Any]])
+@app.get(
+    "/health", tags=["Health"], response_model=APIResponse[dict[str, Any]]
+)
 async def health_check():
     """헬스 체크 엔드포인트"""
     return APIResponse(

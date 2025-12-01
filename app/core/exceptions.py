@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 class ErrorCode(str, Enum):
     """전역 에러 코드"""
+
     # 공통 에러
     INTERNAL_ERROR = "INTERNAL_ERROR"
     VALIDATION_ERROR = "VALIDATION_ERROR"
@@ -140,7 +141,9 @@ class InternalServerException(BaseAPIException):
         )
 
 
-async def base_exception_handler(request: Request, exc: BaseAPIException) -> JSONResponse:
+async def base_exception_handler(
+    request: Request, exc: BaseAPIException
+) -> JSONResponse:
     """BaseAPIException 핸들러"""
     return JSONResponse(
         status_code=exc.status_code,
@@ -156,7 +159,9 @@ async def base_exception_handler(request: Request, exc: BaseAPIException) -> JSO
     )
 
 
-async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+async def http_exception_handler(
+    request: Request, exc: HTTPException
+) -> JSONResponse:
     """HTTPException 핸들러"""
     return JSONResponse(
         status_code=exc.status_code,
@@ -172,7 +177,9 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> JSONRe
     )
 
 
-async def generic_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+async def generic_exception_handler(
+    request: Request, exc: Exception
+) -> JSONResponse:
     """일반 예외 핸들러"""
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

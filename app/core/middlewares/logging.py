@@ -7,7 +7,7 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.logging import get_logger
-from app.core.middlewares.context import get_request_id, set_request_id
+from app.core.middlewares.context import set_request_id
 
 logger = get_logger(__name__)
 
@@ -18,7 +18,9 @@ EXCLUDE_PATHS = {"/health", "/docs", "/redoc", "/openapi.json", "/favicon.ico"}
 class LoggingMiddleware(BaseHTTPMiddleware):
     """요청/응답 로깅 및 처리 시간 측정 미들웨어"""
 
-    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+    async def dispatch(
+        self, request: Request, call_next: Callable
+    ) -> Response:
         # 제외 경로 체크
         if request.url.path in EXCLUDE_PATHS:
             return await call_next(request)
@@ -57,11 +59,14 @@ class LoggingMiddleware(BaseHTTPMiddleware):
 
         # 응답 정보 로깅
         status_emoji = "✓" if response.status_code < 400 else "✗"
-        log_method = logger.info if response.status_code < 400 else logger.warning
+        log_method = (
+            logger.info if response.status_code < 400 else logger.warning
+        )
 
         log_method(
-            f"[{request_id}] {status_emoji} {request.method} {request.url.path} "
-            f"| Status: {response.status_code} | Time: {process_time:.2f}ms"
+            f"[{request_id}] {status_emoji} {request.method} "
+            f"{request.url.path} | Status: {response.status_code} "
+            f"| Time: {process_time:.2f}ms"
         )
 
         return response

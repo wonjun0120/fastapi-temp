@@ -1,7 +1,5 @@
 """예외 단위 테스트"""
 
-import pytest
-
 from app.core.exceptions import (
     BadRequestException,
     ConflictException,
@@ -13,8 +11,8 @@ from app.core.exceptions import (
 )
 from app.domains.users.exceptions import (
     UserErrorCode,
-    UserNotFoundException,
     UsernameAlreadyExistsException,
+    UserNotFoundException,
 )
 
 

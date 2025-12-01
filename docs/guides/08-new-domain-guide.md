@@ -37,24 +37,24 @@ from app.core.database import Base
 
 class Post(Base):
     """게시글 모델"""
-    
+
     __tablename__ = "posts"
-    
+
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    
+
     # 외래키
     author_id: Mapped[int] = mapped_column(
-        Integer, 
-        ForeignKey("users.id"), 
-        nullable=False, 
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False,
         index=True
     )
-    
+
     # 관계
     author: Mapped["User"] = relationship("User", back_populates="posts")
-    
+
     # 타임스탬프
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -66,7 +66,7 @@ class Post(Base):
         onupdate=func.now(),
         nullable=True,
     )
-    
+
     def __repr__(self) -> str:
         return f"<Post(id={self.id}, title={self.title})>"
 ```
@@ -83,29 +83,29 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class PostBase(BaseModel):
     """게시글 기본 스키마"""
-    
+
     title: str = Field(..., min_length=1, max_length=200, description="제목")
     content: str = Field(..., min_length=1, description="내용")
 
 
 class PostCreate(PostBase):
     """게시글 생성 요청"""
-    
+
     pass
 
 
 class PostUpdate(BaseModel):
     """게시글 수정 요청"""
-    
+
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     content: Optional[str] = Field(None, min_length=1)
 
 
 class PostResponse(PostBase):
     """게시글 응답"""
-    
+
     model_config = ConfigDict(from_attributes=True)
-    
+
     id: int
     author_id: int
     created_at: datetime
@@ -126,16 +126,16 @@ from app.domains.posts.models import Post
 
 class PostRepository:
     """게시글 리포지토리"""
-    
+
     def __init__(self, session: AsyncSession):
         self.session = session
-    
+
     async def get_by_id(self, post_id: int) -> Optional[Post]:
         result = await self.session.execute(
             select(Post).where(Post.id == post_id)
         )
         return result.scalar_one_or_none()
-    
+
     async def get_list(
         self,
         skip: int = 0,
@@ -143,34 +143,34 @@ class PostRepository:
         author_id: Optional[int] = None,
     ) -> Sequence[Post]:
         query = select(Post)
-        
+
         if author_id is not None:
             query = query.where(Post.author_id == author_id)
-        
+
         query = query.offset(skip).limit(limit).order_by(Post.created_at.desc())
         result = await self.session.execute(query)
         return result.scalars().all()
-    
+
     async def count(self, author_id: Optional[int] = None) -> int:
         query = select(func.count(Post.id))
-        
+
         if author_id is not None:
             query = query.where(Post.author_id == author_id)
-        
+
         result = await self.session.execute(query)
         return result.scalar_one()
-    
+
     async def create(self, post: Post) -> Post:
         self.session.add(post)
         await self.session.flush()
         await self.session.refresh(post)
         return post
-    
+
     async def update(self, post: Post) -> Post:
         await self.session.flush()
         await self.session.refresh(post)
         return post
-    
+
     async def delete(self, post: Post) -> None:
         await self.session.delete(post)
         await self.session.flush()
@@ -185,14 +185,14 @@ from app.core.exceptions import NotFoundException, BusinessException
 
 class PostNotFoundException(NotFoundException):
     """게시글을 찾을 수 없음"""
-    
+
     def __init__(self, post_id: int):
         super().__init__(detail=f"Post with id {post_id} not found")
 
 
 class PostPermissionDeniedException(BusinessException):
     """게시글 수정/삭제 권한 없음"""
-    
+
     def __init__(self):
         super().__init__(detail="You don't have permission to modify this post")
 ```
@@ -213,17 +213,17 @@ from app.domains.posts.schemas import PostCreate, PostUpdate
 
 class PostService:
     """게시글 서비스"""
-    
+
     def __init__(self, session: AsyncSession):
         self.session = session
         self.repository = PostRepository(session)
-    
+
     async def get_post(self, post_id: int) -> Post:
         post = await self.repository.get_by_id(post_id)
         if not post:
             raise PostNotFoundException(post_id)
         return post
-    
+
     async def get_posts(
         self,
         skip: int = 0,
@@ -231,16 +231,16 @@ class PostService:
         author_id: Optional[int] = None,
     ) -> tuple[Sequence[Post], int]:
         posts = await self.repository.get_list(
-            skip=skip, 
-            limit=limit, 
+            skip=skip,
+            limit=limit,
             author_id=author_id
         )
         total = await self.repository.count(author_id=author_id)
         return posts, total
-    
+
     async def create_post(
-        self, 
-        data: PostCreate, 
+        self,
+        data: PostCreate,
         author_id: int
     ) -> Post:
         post = Post(
@@ -249,20 +249,20 @@ class PostService:
             author_id=author_id,
         )
         return await self.repository.create(post)
-    
+
     async def update_post(
-        self, 
-        post_id: int, 
+        self,
+        post_id: int,
         data: PostUpdate
     ) -> Post:
         post = await self.get_post(post_id)
-        
+
         update_data = data.model_dump(exclude_unset=True)
         for field, value in update_data.items():
             setattr(post, field, value)
-        
+
         return await self.repository.update(post)
-    
+
     async def delete_post(self, post_id: int) -> None:
         post = await self.get_post(post_id)
         await self.repository.delete(post)

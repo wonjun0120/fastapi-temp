@@ -2,7 +2,6 @@
 
 import logging
 import sys
-from typing import Any
 
 from app.core.config import settings
 
@@ -11,10 +10,10 @@ class ColoredFormatter(logging.Formatter):
     """컬러 로그 포맷터 (개발 환경용)"""
 
     COLORS = {
-        "DEBUG": "\033[36m",     # Cyan
-        "INFO": "\033[32m",      # Green
-        "WARNING": "\033[33m",   # Yellow
-        "ERROR": "\033[31m",     # Red
+        "DEBUG": "\033[36m",  # Cyan
+        "INFO": "\033[32m",  # Green
+        "WARNING": "\033[33m",  # Yellow
+        "ERROR": "\033[31m",  # Red
         "CRITICAL": "\033[35m",  # Magenta
     }
     RESET = "\033[0m"
@@ -34,14 +33,22 @@ def setup_logging() -> None:
     # 로그 포맷 설정
     if settings.is_development:
         # 개발 환경: 컬러 + 상세 정보
-        formatter = ColoredFormatter(
-            fmt="%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s",
+        log_fmt = (
+            "%(asctime)s | %(levelname)-8s | "
+            "%(name)s:%(lineno)d | %(message)s"
+        )
+        formatter: logging.Formatter = ColoredFormatter(
+            fmt=log_fmt,
             datefmt="%Y-%m-%d %H:%M:%S",
         )
     else:
         # 프로덕션 환경: JSON 형식 (로그 수집 시스템 연동 용이)
+        json_fmt = (
+            '{"timestamp": "%(asctime)s", "level": "%(levelname)s", '
+            '"logger": "%(name)s", "message": "%(message)s"}'
+        )
         formatter = logging.Formatter(
-            fmt='{"timestamp": "%(asctime)s", "level": "%(levelname)s", "logger": "%(name)s", "message": "%(message)s"}',
+            fmt=json_fmt,
             datefmt="%Y-%m-%dT%H:%M:%S%z",
         )
 

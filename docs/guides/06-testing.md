@@ -40,16 +40,16 @@ class TestUserService:
     @pytest.fixture
     def mock_session(self):
         return AsyncMock()
-    
+
     @pytest.fixture
     def service(self, mock_session):
         return UserService(mock_session)
-    
+
     @pytest.mark.asyncio
     async def test_create_user_success(self, service, mock_session):
         """사용자 생성 성공"""
         ...
-    
+
     @pytest.mark.asyncio
     async def test_create_user_duplicate_username(self, service, mock_session):
         """중복 사용자명 예외"""
@@ -82,7 +82,7 @@ class TestUserAPI:
                 "full_name": "Test User",
             },
         )
-        
+
         assert response.status_code == 201
         data = response.json()
         assert data["code"] == SuccessCode.CREATED
@@ -103,7 +103,7 @@ from tests.conftest import is_db_available
 
 
 @pytest.mark.skipif(
-    not is_db_available(), 
+    not is_db_available(),
     reason="Database not available"
 )
 class TestUserFlow:
@@ -150,16 +150,16 @@ async def session():
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
-    
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    
+
     async_session = sessionmaker(
-        engine, 
-        class_=AsyncSession, 
+        engine,
+        class_=AsyncSession,
         expire_on_commit=False
     )
-    
+
     async with async_session() as session:
         yield session
 
@@ -168,13 +168,13 @@ async def session():
 async def client(session: AsyncSession):
     """테스트용 HTTP 클라이언트"""
     app.dependency_overrides[get_db] = lambda: session
-    
+
     async with AsyncClient(
         transport=ASGITransport(app=app),
         base_url="http://test",
     ) as client:
         yield client
-    
+
     app.dependency_overrides.clear()
 ```
 
@@ -249,7 +249,7 @@ python_files = test_*.py
 python_classes = Test*
 python_functions = test_*
 addopts = -v --tb=short
-filterwarnings = 
+filterwarnings =
     ignore::DeprecationWarning
 ```
 
@@ -277,10 +277,10 @@ filterwarnings =
    def test_example():
        # Arrange (준비)
        user = User(username="test")
-       
+
        # Act (실행)
        result = service.create(user)
-       
+
        # Assert (검증)
        assert result.id is not None
    ```

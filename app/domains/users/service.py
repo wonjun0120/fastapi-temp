@@ -6,8 +6,8 @@ from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.users.exceptions import (
-    UserNotFoundException,
     UsernameAlreadyExistsException,
+    UserNotFoundException,
 )
 from app.domains.users.models import User
 from app.domains.users.repository import UserRepository
@@ -47,7 +47,9 @@ class UserService:
     ) -> tuple[list[User], int]:
         """사용자 목록 조회"""
         skip = (page - 1) * size
-        users = await self.repository.get_list(skip=skip, limit=size, is_active=is_active)
+        users = await self.repository.get_list(
+            skip=skip, limit=size, is_active=is_active
+        )
         total = await self.repository.count(is_active=is_active)
         return list(users), total
 
@@ -72,8 +74,12 @@ class UserService:
 
         # 사용자명 변경 시 중복 확인
         if user_data.username and user_data.username != user.username:
-            if await self.repository.exists_by_username(user_data.username, exclude_id=user_id):
-                raise UsernameAlreadyExistsException(username=user_data.username)
+            if await self.repository.exists_by_username(
+                user_data.username, exclude_id=user_id
+            ):
+                raise UsernameAlreadyExistsException(
+                    username=user_data.username
+                )
             user.username = user_data.username
 
         if user_data.full_name is not None:

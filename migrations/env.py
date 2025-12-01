@@ -6,16 +6,15 @@ from pathlib import Path
 
 from alembic import context
 from sqlalchemy import create_engine, pool
-from sqlalchemy.engine import Connection
 
 # 프로젝트 루트 경로 추가
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.core.config import settings
-from app.core.database import Base
+from app.core.config import settings  # noqa: E402
+from app.core.database import Base  # noqa: E402
 
 # 모든 모델 임포트 (마이그레이션 감지를 위해)
-from app.domains.users.models import User  # noqa: F401
+from app.domains.users.models import User  # noqa: F401, E402
 
 # Alembic Config 객체
 config = context.config
@@ -61,7 +60,9 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(
+            connection=connection, target_metadata=target_metadata
+        )
 
         with context.begin_transaction():
             context.run_migrations()

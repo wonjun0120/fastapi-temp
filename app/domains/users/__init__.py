@@ -22,8 +22,8 @@ from app.domains.users.exceptions import (
     UserAlreadyExistsException,
     UserErrorCode,
     UserInactiveException,
-    UserNotFoundException,
     UsernameAlreadyExistsException,
+    UserNotFoundException,
 )
 from app.domains.users.models import User
 from app.domains.users.router import router

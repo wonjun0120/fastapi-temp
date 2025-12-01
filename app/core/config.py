@@ -24,7 +24,9 @@ class Settings(BaseSettings):
     port: int = 8000
 
     # Database
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/app_db"
+    database_url: str = (
+        "postgresql+asyncpg://postgres:postgres@localhost:5432/app_db"
+    )
     database_echo: bool = False
     auto_migrate: bool = True  # 서버 시작 시 자동 마이그레이션 여부
 
@@ -37,13 +39,17 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 7
 
     # CORS
-    cors_origins: List[str] = ["http://localhost:3000", "http://localhost:8080"]
+    cors_origins: List[str] = [
+        "http://localhost:3000",
+        "http://localhost:8080",
+    ]
 
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, v):
         if isinstance(v, str):
             import json
+
             try:
                 return json.loads(v)
             except json.JSONDecodeError:

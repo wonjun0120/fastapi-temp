@@ -17,28 +17,28 @@ from app.core.database import Base
 
 class User(Base):
     """사용자 모델"""
-    
+
     __tablename__ = "users"
-    
+
     # Primary Key
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    
+
     # 필수 필드
     username: Mapped[str] = mapped_column(
-        String(100), 
-        unique=True, 
-        nullable=False, 
+        String(100),
+        unique=True,
+        nullable=False,
         index=True
     )
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
-    
+
     # 선택 필드
     full_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    
+
     # 상태 필드
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_superuser: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    
+
     # 타임스탬프
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -50,7 +50,7 @@ class User(Base):
         onupdate=func.now(),
         nullable=True,
     )
-    
+
     def __repr__(self) -> str:
         return f"<User(id={self.id}, username={self.username})>"
 ```
@@ -81,17 +81,17 @@ from app.domains.users.models import User
 
 class UserRepository:
     """사용자 리포지토리"""
-    
+
     def __init__(self, session: AsyncSession):
         self.session = session
-    
+
     async def get_by_id(self, user_id: int) -> Optional[User]:
         """ID로 조회"""
         result = await self.session.execute(
             select(User).where(User.id == user_id)
         )
         return result.scalar_one_or_none()
-    
+
     async def get_list(
         self,
         skip: int = 0,
@@ -100,45 +100,45 @@ class UserRepository:
     ) -> Sequence[User]:
         """목록 조회"""
         query = select(User)
-        
+
         if is_active is not None:
             query = query.where(User.is_active == is_active)
-        
+
         query = query.offset(skip).limit(limit).order_by(User.created_at.desc())
         result = await self.session.execute(query)
         return result.scalars().all()
-    
+
     async def count(self, is_active: Optional[bool] = None) -> int:
         """개수 조회"""
         query = select(func.count(User.id))
-        
+
         if is_active is not None:
             query = query.where(User.is_active == is_active)
-        
+
         result = await self.session.execute(query)
         return result.scalar_one()
-    
+
     async def create(self, user: User) -> User:
         """생성"""
         self.session.add(user)
         await self.session.flush()
         await self.session.refresh(user)
         return user
-    
+
     async def update(self, user: User) -> User:
         """수정"""
         await self.session.flush()
         await self.session.refresh(user)
         return user
-    
+
     async def delete(self, user: User) -> None:
         """삭제"""
         await self.session.delete(user)
         await self.session.flush()
-    
+
     async def exists_by_username(
-        self, 
-        username: str, 
+        self,
+        username: str,
         exclude_id: Optional[int] = None
     ) -> bool:
         """사용자명 존재 여부"""

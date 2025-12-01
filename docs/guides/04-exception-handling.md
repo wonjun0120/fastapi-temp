@@ -46,7 +46,7 @@ from enum import Enum
 
 class UserErrorCode(str, Enum):
     """사용자 도메인 에러 코드"""
-    
+
     USER_NOT_FOUND = "USER_NOT_FOUND"
     USER_ALREADY_EXISTS = "USER_ALREADY_EXISTS"
     USERNAME_ALREADY_EXISTS = "USERNAME_ALREADY_EXISTS"
@@ -61,7 +61,7 @@ from app.core.exceptions import NotFoundException, ConflictException
 
 class UserNotFoundException(NotFoundException):
     """사용자를 찾을 수 없는 경우"""
-    
+
     def __init__(self, user_id: int | str | None = None):
         detail = {"user_id": user_id} if user_id else {}
         super().__init__(
@@ -73,7 +73,7 @@ class UserNotFoundException(NotFoundException):
 
 class UsernameAlreadyExistsException(ConflictException):
     """사용자명이 이미 존재하는 경우"""
-    
+
     def __init__(self, username: str):
         super().__init__(
             message="이미 사용 중인 사용자명입니다.",
@@ -94,7 +94,7 @@ class UserService:
         if not user:
             raise UserNotFoundException(user_id=user_id)
         return user
-    
+
     async def create_user(self, user_data: UserCreate) -> User:
         if await self.repository.exists_by_username(user_data.username):
             raise UsernameAlreadyExistsException(username=user_data.username)

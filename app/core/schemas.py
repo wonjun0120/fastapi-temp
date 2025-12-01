@@ -7,7 +7,7 @@ Usage::
     # 단일 데이터 응답
     from app.core.schemas import APIResponse, create_response
     return create_response(data=user, message="사용자 조회 성공")
-    
+
     # 목록 데이터 응답 (페이지네이션)
     from app.core.schemas import ListAPIResponse, create_list_response
     return create_list_response(data=users, total=100, page=1, size=20)
@@ -102,12 +102,12 @@ def create_response(
     success: bool = True,
 ) -> APIResponse[DataT]:
     """API 응답 생성 팩토리 함수
-    
+
     Args:
         data: 응답 데이터
         message: 응답 메시지
         success: 성공 여부
-    
+
     Returns:
         APIResponse 인스턴스
     """
@@ -122,14 +122,14 @@ def create_list_response(
     message: str = "요청이 성공적으로 처리되었습니다.",
 ) -> ListAPIResponse[DataT]:
     """목록 API 응답 생성 팩토리 함수
-    
+
     Args:
         data: 목록 데이터
         total: 전체 아이템 수
         page: 현재 페이지
         size: 페이지 크기
         message: 응답 메시지
-    
+
     Returns:
         ListAPIResponse 인스턴스
     """

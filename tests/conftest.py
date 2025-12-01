@@ -11,7 +11,9 @@ from app.main import app
 async def client():
     """비동기 테스트 클라이언트"""
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
+    async with AsyncClient(
+        transport=transport, base_url="http://test"
+    ) as client:
         yield client
 
 

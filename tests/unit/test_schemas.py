@@ -1,8 +1,12 @@
 """스키마 단위 테스트"""
 
-import pytest
-
-from app.core.schemas import APIResponse, ErrorDetail, ErrorResponse, ListAPIResponse, PageMeta
+from app.core.schemas import (
+    APIResponse,
+    ErrorDetail,
+    ErrorResponse,
+    ListAPIResponse,
+    PageMeta,
+)
 
 
 class TestAPIResponse:

@@ -45,13 +45,13 @@ def get_user(user_id):
 ```python
 def create_user(self, user_data: UserCreate) -> User:
     """사용자 생성
-    
+
     Args:
         user_data: 사용자 생성 데이터
-    
+
     Returns:
         생성된 사용자 객체
-    
+
     Raises:
         UsernameAlreadyExistsException: 사용자명 중복 시
     """
@@ -62,9 +62,9 @@ def create_user(self, user_data: UserCreate) -> User:
 ```python
 class UserService:
     """사용자 서비스
-    
+
     사용자 관련 비즈니스 로직을 처리합니다.
-    
+
     Attributes:
         repository: 사용자 리포지토리
     """
@@ -158,10 +158,10 @@ from typing import Optional
 
 class UserService:
     repository: UserRepository  # 클래스 속성
-    
+
     async def get_user(self, user_id: int) -> User:  # 파라미터 + 반환값
         ...
-    
+
     async def get_users(
         self,
         page: int = 1,

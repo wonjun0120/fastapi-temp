@@ -14,22 +14,30 @@ from pydantic import BaseModel, ConfigDict, Field
 class UserBase(BaseModel):
     """사용자 기본 스키마"""
 
-    username: str = Field(..., min_length=3, max_length=100, description="사용자명")
+    username: str = Field(
+        ..., min_length=3, max_length=100, description="사용자명"
+    )
     full_name: Optional[str] = Field(None, max_length=255, description="전체 이름")
 
 
 class UserCreate(UserBase):
     """사용자 생성 스키마"""
 
-    password: str = Field(..., min_length=8, max_length=100, description="비밀번호")
+    password: str = Field(
+        ..., min_length=8, max_length=100, description="비밀번호"
+    )
 
 
 class UserUpdate(BaseModel):
     """사용자 수정 스키마"""
 
-    username: Optional[str] = Field(None, min_length=3, max_length=100, description="사용자명")
+    username: Optional[str] = Field(
+        None, min_length=3, max_length=100, description="사용자명"
+    )
     full_name: Optional[str] = Field(None, max_length=255, description="전체 이름")
-    password: Optional[str] = Field(None, min_length=8, max_length=100, description="비밀번호")
+    password: Optional[str] = Field(
+        None, min_length=8, max_length=100, description="비밀번호"
+    )
     is_active: Optional[bool] = Field(None, description="활성화 여부")
 
 
