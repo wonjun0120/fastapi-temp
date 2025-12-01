@@ -44,3 +44,11 @@ repos:
         types: [python]
         pass_filenames: false
         stages: [pre-push]  # push 시에만 실행
+
+      # 커밋 메시지 검증
+      - id: commit-msg-check
+        name: commit message check
+        entry: python scripts/commit-msg.py
+        language: python
+        stages: [commit-msg]
+        always_run: true

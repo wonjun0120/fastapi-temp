@@ -29,14 +29,15 @@ isort = "^5.12.0"
 flake8 = "^6.1.0"
 mypy = "^1.7.1"
 pre-commit = "^3.6.0"
+commitizen = "^4.10.0"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.black]
-line-length = 100
-target-version = ['py313']
+line-length = 79
+target-version = ['py312']
 include = '\.pyi?$'
 exclude = '''
 /(
@@ -56,7 +57,7 @@ exclude = '''
 
 [tool.isort]
 profile = "black"
-line_length = 100
+line_length = 79
 skip = ["migrations"]
 
 [tool.mypy]
@@ -68,3 +69,15 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "0.1.0"
+tag_format = "v$version"
+version_files = ["pyproject.toml:version"]
+
+# 커밋 메시지 규칙
+[tool.commitizen.customize]
+message_template = "{{change_type}}{% if scope %}({{scope}}){% endif %}: {{subject}}\n\n{{body}}"
+schema = "<type>(<scope>): <subject>\n\n<body>"
+schema_pattern = "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\\(\\S+\\))?:\\s.{1,50}"

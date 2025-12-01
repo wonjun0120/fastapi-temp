@@ -16,6 +16,7 @@
 | 06 | [테스트](./06-testing.md) | 테스트 구조, Fixture, 테스트 레벨 |
 | 07 | [Docker 및 배포](./07-deployment.md) | Docker 설정, 환경 변수, 배포 가이드 |
 | 08 | [신규 도메인 추가 가이드](./08-new-domain-guide.md) | 새 도메인 추가 단계별 가이드 |
+| 09 | [커밋 메시지 규칙](./09-commit-message.md) | Conventional Commits, 메시지 형식, Git Hooks |
 
 ### 빠른 시작
 
@@ -49,3 +50,4 @@
 - **테스트**: pytest + pytest-asyncio
 - **컨테이너**: Docker + Docker Compose
 - **코드 품질**: black, isort, flake8, mypy, pre-commit
+- **커밋 규칙**: Conventional Commits, commitizen
